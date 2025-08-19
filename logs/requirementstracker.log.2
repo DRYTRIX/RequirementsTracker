@@ -1,0 +1,118 @@
+2025-08-19 08:52:13,607 ERROR: Exception on /favicon.ico [GET] [in /usr/local/lib/python3.11/site-packages/flask/app.py:825]
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 867, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 841, in dispatch_request
+    self.raise_routing_exception(req)
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 450, in raise_routing_exception
+    raise request.routing_exception  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/ctx.py", line 353, in match_request
+    result = self.url_adapter.match(return_rule=True)  # type: ignore
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/routing/map.py", line 624, in match
+    raise NotFound() from None
+werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 1455, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 869, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 752, in handle_user_exception
+    return self.handle_http_exception(e)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 727, in handle_http_exception
+    return self.ensure_sync(handler)(e)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/utils/error_handlers.py", line 32, in not_found
+    return render_template('errors/404.html'), 404
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/templating.py", line 152, in render_template
+    return _render(app, template, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/templating.py", line 133, in _render
+    rv = template.render(context)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "/usr/local/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "/app/app/templates/errors/404.html", line 1, in top-level template code
+    {% extends "base.html" %}
+  File "/app/app/templates/base.html", line 656, in top-level template code
+    <a class="nav-link {% if 'projects.' in request.endpoint %}active{% endif %}" href="{{ url_for('projects.list_projects') }}">
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: argument of type 'NoneType' is not iterable
+2025-08-19 08:52:13,693 ERROR: Server Error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application. [in /app/app/utils/error_handlers.py:37]
+2025-08-19 08:52:29,985 ERROR: Unhandled Exception: Could not build url for endpoint 'requirements.list_requirements'. Did you mean 'requirements.edit_requirement' instead? [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:52:40,280 ERROR: Unhandled Exception: name 'ActivityLog' is not defined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:55:05,555 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:55:05,689 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:55:05,719 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:55:05,733 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:59:45,360 ERROR: Unhandled Exception: projects/view.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:59:46,807 ERROR: Unhandled Exception: 'project_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:59:50,204 ERROR: Unhandled Exception: 'project_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:59:51,516 ERROR: Unhandled Exception: Could not build url for endpoint 'requirements.list_requirements'. Did you mean 'requirements.edit_requirement' instead? [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:03:34,200 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:03:34,260 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:03:34,293 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:03:34,354 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:05:15,023 ERROR: Unhandled Exception: Can't determine join between 'requirements' and 'links'; tables have more than one foreign key constraint relationship between them. Please specify the 'onclause' of this join explicitly. [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:05:18,060 ERROR: Unhandled Exception: 'project_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:05:33,997 ERROR: Unhandled Exception: 'project_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:05:41,371 ERROR: Unhandled Exception: admin/users.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:09:24,307 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:09:24,331 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:09:24,336 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:09:24,361 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:11:14,615 ERROR: Unhandled Exception: 'project_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:12:19,258 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:19,350 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:19,419 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:19,481 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:21,301 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:21,386 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:21,468 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:21,599 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:23,538 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:23,540 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:23,555 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:23,569 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:12:50,566 ERROR: Unhandled Exception: requirements/view.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:13:31,282 ERROR: Unhandled Exception: 'project_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:13:38,641 ERROR: Unhandled Exception: 'project_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:14:08,534 ERROR: Unhandled Exception: 'app.models.user.User object' has no attribute 'role' [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:14:54,315 ERROR: Unhandled Exception: 'project_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:15:00,041 ERROR: Unhandled Exception: 'project_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:15:02,104 ERROR: Unhandled Exception: name 'ActivityLog' is not defined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 09:20:04,486 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:20:04,559 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:20:04,646 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:20:04,664 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:30:48,307 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:30:48,308 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:30:48,402 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 09:30:48,482 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 10:57:13,208 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 10:57:13,259 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 10:57:13,260 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 10:57:13,374 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:12:20,759 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:12:20,759 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:12:20,759 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:12:20,768 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:12:23,153 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:12:23,174 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:12:23,201 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:12:23,212 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:21:14,079 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:21:14,171 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:21:14,197 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 11:21:14,337 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]

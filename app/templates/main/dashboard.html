@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ app_name }}{% endblock %}
+
+{% block content %}
+<!-- Toast Container -->
+<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+
+<!-- Welcome Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body py-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center mb-2">
+                            <img src="{{ url_for('static', filename='images/drytrix-logo.svg') }}" alt="DryTrix Logo" class="me-2" width="24" height="24">
+                            <h2 class="mb-0">Welcome back, {{ current_user.username }}!</h2>
+                        </div>
+                        <p class="text-muted mb-0">Manage your requirements effectively with <strong>DryTrix</strong> Requirements Tracker</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="d-flex justify-content-center justify-content-md-end">
+                            <div class="text-center">
+                                <div class="h2 text-primary mb-1">{{ stats.total_requirements }}</div>
+                                <small class="text-muted">Total Requirements</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{{ url_for('projects.create_project') }}" class="card h-100 text-decoration-none">
+                            <div class="card-body text-center py-4">
+                                <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-plus text-primary fa-lg"></i>
+                                </div>
+                                <h6 class="fw-semibold mb-1">New Project</h6>
+                                <small class="text-muted">Create project</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{{ url_for('requirements.create_requirement') }}" class="card h-100 text-decoration-none">
+                            <div class="card-body text-center py-4">
+                                <div class="bg-secondary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-list-check text-secondary fa-lg"></i>
+                                </div>
+                                <h6 class="fw-semibold mb-1">New Requirement</h6>
+                                <small class="text-muted">Add requirement</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{{ url_for('search.search') }}" class="card h-100 text-decoration-none">
+                            <div class="card-body text-center py-4">
+                                <div class="bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-search text-info fa-lg"></i>
+                                </div>
+                                <h6 class="fw-semibold mb-1">Search</h6>
+                                <small class="text-muted">Find requirements</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{{ url_for('projects.list_projects') }}" class="card h-100 text-decoration-none">
+                            <div class="card-body text-center py-4">
+                                <div class="bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-project-diagram text-warning fa-lg"></i>
+                                </div>
+                                <h6 class="fw-semibold mb-1">Projects</h6>
+                                <small class="text-muted">View all projects</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-folder text-primary fa-2x"></i>
+                </div>
+                <h3 class="h2 text-primary mb-2">{{ stats.total_projects }}</h3>
+                <p class="mb-2 fw-semibold">Active Projects</p>
+                <small class="text-muted">
+                    {% if stats.total_projects > 0 %}Managing projects{% else %}No projects yet{% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-list-check text-success fa-2x"></i>
+                </div>
+                <h3 class="h2 text-success mb-2">{{ stats.total_requirements }}</h3>
+                <p class="mb-2 fw-semibold">Total Requirements</p>
+                <small class="text-muted">
+                    {% if stats.total_requirements > 0 %}Requirements tracked{% else %}No requirements yet{% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-user text-info fa-2x"></i>
+                </div>
+                <h3 class="h2 text-info mb-2">{{ stats.user_requirements }}</h3>
+                <p class="mb-2 fw-semibold">Your Requirements</p>
+                <small class="text-muted">
+                    {% if stats.user_requirements > 0 %}Assigned to you{% else %}None assigned{% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-clock text-warning fa-2x"></i>
+                </div>
+                <h3 class="h2 text-warning mb-2">{{ stats.recent_activities }}</h3>
+                <p class="mb-2 fw-semibold">Recent Activities</p>
+                <small class="text-muted">
+                    {% if stats.recent_activities > 0 %}Recent updates{% else %}No recent activity{% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Projects and Requirements -->
+<div class="row mb-4">
+    <!-- Recent Projects -->
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-project-diagram me-2 text-primary"></i>Recent Projects
+                </h5>
+                <a href="{{ url_for('projects.list_projects') }}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-external-link-alt me-1"></i>View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_projects %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Project</th>
+                                <th>Requirements</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for project in recent_projects %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                                <i class="fas fa-folder text-primary"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <strong class="d-block">{{ project.name }}</strong>
+                                            <small class="text-muted">{{ project.key }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ project.requirements_count }}</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('projects.view_project', project_id=project.id) }}" 
+                                           class="btn btn-sm btn-outline-secondary" title="View project">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('projects.edit_project', project_id=project.id) }}" 
+                                           class="btn btn-sm btn-outline-primary" title="Edit project">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-folder-open fa-3x text-muted opacity-50"></i>
+                    </div>
+                    <h5 class="text-muted mb-3">No projects yet</h5>
+                    <p class="text-muted mb-4">Create your first project to get started</p>
+                    <a href="{{ url_for('projects.create_project') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Create Project
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Requirements -->
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-list-check me-2 text-success"></i>Recent Requirements
+                </h5>
+                <a href="{{ url_for('search.search') }}" class="btn btn-sm btn-outline-success">
+                    <i class="fas fa-external-link-alt me-1"></i>View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_requirements %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Requirement</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for requirement in recent_requirements %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                                <i class="fas fa-list-check text-success"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <strong class="d-block">{{ requirement.title[:50] }}{% if requirement.title|length > 50 %}...{% endif %}</strong>
+                                            <small class="text-muted">{{ requirement.project.name }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge {% if requirement.status == 'Draft' %}bg-secondary{% elif requirement.status == 'In Review' %}bg-warning{% elif requirement.status == 'Approved' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ requirement.status }}
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('requirements.view_requirement', requirement_id=requirement.id) }}" 
+                                           class="btn btn-sm btn-outline-secondary" title="View requirement">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('requirements.edit_requirement', requirement_id=requirement.id) }}" 
+                                           class="btn btn-sm btn-outline-primary" title="Edit requirement">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-list-check fa-3x text-muted opacity-50"></i>
+                    </div>
+                    <h5 class="text-muted mb-3">No requirements yet</h5>
+                    <p class="text-muted mb-4">Create your first requirement to get started</p>
+                    <a href="{{ url_for('requirements.create_requirement') }}" class="btn btn-success">
+                        <i class="fas fa-plus me-2"></i>Create Requirement
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2 text-info"></i>Recent Activity
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_activities %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">User</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                                <th class="text-end pe-4">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activities %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <div class="bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                                <i class="fas fa-user text-info"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <strong class="d-block">{{ activity.actor.username }}</strong>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ activity.action }}</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-semibold">
+                                            {% if activity.entity_type == 'requirement' %}
+                                                a requirement
+                                            {% elif activity.entity_type == 'project' %}
+                                                a project
+                                            {% elif activity.entity_type == 'comment' %}
+                                                a comment
+                                            {% else %}
+                                                {{ activity.entity_type }}
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-semibold">{{ activity.created_at.strftime('%b %d') }}</span>
+                                        <small class="text-muted">{{ activity.created_at.strftime('%H:%M') }}</small>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-clock fa-3x text-muted opacity-50"></i>
+                    </div>
+                    <h5 class="text-muted mb-3">No recent activity</h5>
+                    <p class="text-muted mb-4">Start creating projects and requirements to see activity here</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add hover effects to quick action buttons
+    document.addEventListener('DOMContentLoaded', function() {
+        const quickActionBtns = document.querySelectorAll('.btn-outline-primary, .btn-outline-secondary, .btn-outline-info, .btn-outline-warning');
+        quickActionBtns.forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-4px) scale(1.02)';
+            });
+            btn.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    });
+</script>
+{% endblock %}

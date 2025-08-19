@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}System Information - Requirements Tracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.admin_dashboard') }}">Admin</a></li>
+                            <li class="breadcrumb-item active">System Info</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-server text-primary"></i> System Information
+                    </h1>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> System Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Python Version</h6>
+                            <p class="text-muted">{{ info.python_version }}</p>
+                            
+                            <h6>Platform</h6>
+                            <p class="text-muted">{{ info.platform }}</p>
+                            
+                            <h6>Flask Environment</h6>
+                            <p class="text-muted">{{ info.flask_version }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Database</h6>
+                            <p class="text-muted">{{ info.database_url }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cog"></i> Application Configuration
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Requirement Statuses</h6>
+                            <ul class="list-unstyled">
+                                {% for status in info.app_config.REQUIREMENT_STATUSES %}
+                                <li><span class="badge bg-secondary me-1">{{ status }}</span></li>
+                                {% endfor %}
+                            </ul>
+                            
+                            <h6>Requirement Priorities</h6>
+                            <ul class="list-unstyled">
+                                {% for priority in info.app_config.REQUIREMENT_PRIORITIES %}
+                                <li><span class="badge bg-info me-1">{{ priority }}</span></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Link Types</h6>
+                            <ul class="list-unstyled">
+                                {% for link_type in info.app_config.LINK_TYPES %}
+                                <li><span class="badge bg-warning me-1">{{ link_type }}</span></li>
+                                {% endfor %}
+                            </ul>
+                            
+                            <h6>System Settings</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Self Registration:</strong> 
+                                    <span class="badge bg-{{ 'success' if info.app_config.ALLOW_SELF_REGISTER else 'danger' }}">
+                                        {{ 'Enabled' if info.app_config.ALLOW_SELF_REGISTER else 'Disabled' }}
+                                    </span>
+                                </li>
+                                <li><strong>Admin Users:</strong> {{ info.app_config.ADMIN_USERNAMES|length }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools"></i> Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+                        </a>
+                        <a href="{{ url_for('admin.list_users') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-users me-2"></i>Manage Users
+                        </a>
+                        <a href="{{ url_for('admin.settings') }}" class="btn btn-outline-info">
+                            <i class="fas fa-cog me-2"></i>Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

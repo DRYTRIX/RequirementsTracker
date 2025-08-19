@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Preview: {{ requirement.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Preview Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <div class="bg-info rounded-circle d-flex align-items-center justify-content-center" 
+                             style="width: 48px; height: 48px;">
+                            <i class="fas fa-eye text-white"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="mb-1">Preview: {{ requirement.title }}</h1>
+                        <p class="text-muted mb-0">
+                            <span class="badge bg-{{ 'success' if requirement.status == 'Approved' else 'warning' if requirement.status == 'In Review' else 'secondary' }} me-2">
+                                {{ requirement.status }}
+                            </span>
+                            <span class="badge bg-{{ 'danger' if requirement.priority == 'Critical' else 'warning' if requirement.priority == 'High' else 'info' if requirement.priority == 'Medium' else 'secondary' }} me-2">
+                                {{ requirement.priority }}
+                            </span>
+                            {% if requirement.project %}
+                                <span class="badge bg-{{ 'success' if requirement.project.status == 'active' else 'info' if requirement.project.status == 'completed' else 'warning' if requirement.project.status == 'archived' else 'primary' }}">{{ requirement.project.name }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('requirements.view_requirement', requirement_id=requirement.id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Requirement
+                    </a>
+                    <a href="{{ url_for('requirements.edit_requirement', requirement_id=requirement.id) }}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                </div>
+            </div>
+
+            <!-- Preview Content -->
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Gherkin Preview -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-code me-2"></i>Gherkin Specification Preview
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if requirement.gherkin_text %}
+                                <div class="gherkin-preview">
+                                    <pre class="gherkin-code bg-light p-4 rounded border"><code>{{ requirement.gherkin_text }}</code></pre>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                                    <h4 class="text-muted">No Gherkin specification</h4>
+                                    <p class="text-muted">This requirement doesn't have any Gherkin text defined.</p>
+                                    <a href="{{ url_for('requirements.edit_requirement', requirement_id=requirement.id) }}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Add Gherkin Specification
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Requirement Details -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Requirement Details</h5>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Title</dt>
+                                <dd class="col-sm-8">{{ requirement.title }}</dd>
+                                
+                                <dt class="col-sm-4">Owner</dt>
+                                <dd class="col-sm-8">
+                                    {% if requirement.owner %}
+                                        {{ requirement.owner.username }}
+                                    {% else %}
+                                        <span class="text-muted">Unassigned</span>
+                                    {% endif %}
+                                </dd>
+                                
+                                <dt class="col-sm-4">Version</dt>
+                                <dd class="col-sm-8">{{ requirement.version }}</dd>
+                                
+                                <dt class="col-sm-4">Created</dt>
+                                <dd class="col-sm-8">{{ requirement.created_at.strftime('%Y-%m-%d %H:%M') }}</dd>
+                                
+                                <dt class="col-sm-4">Updated</dt>
+                                <dd class="col-sm-8">{{ requirement.updated_at.strftime('%Y-%m-%d %H:%M') }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <!-- Tags -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Tags</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if requirement.tags_list %}
+                                {% for tag in requirement.tags_list %}
+                                    <span class="badge bg-light text-dark me-1 mb-1">{{ tag }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted mb-0">No tags</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('requirements.view_requirement', requirement_id=requirement.id) }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View Full Requirement
+                                </a>
+                                <a href="{{ url_for('requirements.edit_requirement', requirement_id=requirement.id) }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-edit"></i> Edit Requirement
+                                </a>
+                                <a href="{{ url_for('requirements.requirement_history', requirement_id=requirement.id) }}" class="btn btn-outline-info">
+                                    <i class="fas fa-history"></i> View History
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.gherkin-preview {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.gherkin-code {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.gherkin-code code {
+    font-family: 'Courier New', monospace;
+    background: none;
+    padding: 0;
+    border: none;
+    color: #333;
+}
+
+/* Syntax highlighting for Gherkin keywords */
+.gherkin-code code {
+    color: #333;
+}
+
+/* You can add more specific styling for Gherkin keywords if needed */
+</style>
+{% endblock %}

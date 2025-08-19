@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Project Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <div class="bg-{{ 'success' if project.status == 'active' else 'info' if project.status == 'completed' else 'secondary' }} rounded-circle d-flex align-items-center justify-content-center" 
+                             style="width: 48px; height: 48px; background-color: {{ project.color }} !important;">
+                            <i class="fas fa-{{ project.icon }} text-white"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="mb-1">{{ project.name }}</h1>
+                        <p class="text-muted mb-0">
+                            <span class="badge bg-{{ 'success' if project.status == 'active' else 'info' if project.status == 'completed' else 'secondary' }} me-2">
+                                {{ project.status.title() }}
+                            </span>
+                            Key: {{ project.key }}
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('projects.edit_project', project_id=project.id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{{ url_for('requirements.create_requirement', project_id=project.id) }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Requirement
+                    </a>
+                </div>
+            </div>
+
+            <!-- Project Description -->
+            {% if project.description %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Description</h5>
+                    <p class="card-text">{{ project.description }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select name="status" id="status" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="Draft" {% if status_filter == 'Draft' %}selected{% endif %}>Draft</option>
+                                <option value="In Review" {% if status_filter == 'In Review' %}selected{% endif %}>In Review</option>
+                                <option value="Approved" {% if status_filter == 'Approved' %}selected{% endif %}>Approved</option>
+                                <option value="Deprecated" {% if status_filter == 'Deprecated' %}selected{% endif %}>Deprecated</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="owner" class="form-label">Owner</label>
+                            <select name="owner" id="owner" class="form-select">
+                                <option value="">All Owners</option>
+                                {% for owner in owners %}
+                                    <option value="{{ owner.id }}" {% if owner_filter|int == owner.id %}selected{% endif %}>
+                                        {{ owner.username }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="tag" class="form-label">Tag</label>
+                            <select name="tag" id="tag" class="form-select">
+                                <option value="">All Tags</option>
+                                {% for tag in tags %}
+                                    <option value="{{ tag }}" {% if tag_filter == tag %}selected{% endif %}>{{ tag }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-secondary me-2">Filter</button>
+                            <a href="{{ url_for('projects.view_project', project_id=project.id) }}" class="btn btn-outline-secondary">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Requirements List -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Requirements</h5>
+                </div>
+                <div class="card-body">
+                    {% if requirements.items %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                        <th>Owner</th>
+                                        <th>Tags</th>
+                                        <th>Updated</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for requirement in requirements.items %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ url_for('requirements.view_requirement', requirement_id=requirement.id) }}" class="text-decoration-none">
+                                                {{ requirement.title }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if requirement.status == 'Approved' else 'warning' if requirement.status == 'In Review' else 'secondary' }}">
+                                                {{ requirement.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'danger' if requirement.priority == 'Critical' else 'warning' if requirement.priority == 'High' else 'info' if requirement.priority == 'Medium' else 'secondary' }}">
+                                                {{ requirement.priority }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if requirement.owner %}
+                                                {{ requirement.owner.username }}
+                                            {% else %}
+                                                <span class="text-muted">Unassigned</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if requirement.tags_list %}
+                                                {% for tag in requirement.tags_list[:3] %}
+                                                    <span class="badge bg-light text-dark">{{ tag }}</span>
+                                                {% endfor %}
+                                                {% if requirement.tags_list|length > 3 %}
+                                                    <span class="badge bg-light text-dark">+{{ requirement.tags_list|length - 3 }}</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-muted">No tags</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ requirement.updated_at.strftime('%Y-%m-%d') }}</small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ url_for('requirements.view_requirement', requirement_id=requirement.id) }}" 
+                                                   class="btn btn-outline-primary">View</a>
+                                                <a href="{{ url_for('requirements.edit_requirement', requirement_id=requirement.id) }}" 
+                                                   class="btn btn-outline-secondary">Edit</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if requirements.pages > 1 %}
+                            <nav aria-label="Requirements pagination" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    {% if requirements.has_prev %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('projects.view_project', project_id=project.id, page=requirements.prev_num, **request.args) }}">Previous</a>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    {% for page_num in requirements.iter_pages() %}
+                                        {% if page_num %}
+                                            <li class="page-item {% if page_num == requirements.page %}active{% endif %}">
+                                                <a class="page-link" href="{{ url_for('projects.view_project', project_id=project.id, page=page_num, **request.args) }}">{{ page_num }}</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if requirements.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('projects.view_project', project_id=project.id, page=requirements.next_num, **request.args) }}">Next</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-list fa-3x text-muted mb-3"></i>
+                            <h3>No requirements found</h3>
+                            <p class="text-muted">Get started by adding your first requirement to this project.</p>
+                            <a href="{{ url_for('requirements.create_requirement', project_id=project.id) }}" class="btn btn-primary">Add Requirement</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

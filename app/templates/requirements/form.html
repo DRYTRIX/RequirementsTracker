@@ -1,0 +1,488 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if requirement else 'Create' }} Requirement{% endblock %}
+
+{% block head %}
+<style>
+{{ gherkin_css|safe }}
+.gherkin-editor {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 0.75rem;
+    background-color: #f8f9fa;
+    min-height: 300px;
+    resize: vertical;
+}
+
+.gherkin-editor:focus {
+    outline: none;
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.validation-error {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.validation-warning {
+    color: #ffc107;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.validation-suggestion {
+    color: #0dcaf0;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.template-dropdown {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.step-suggestions {
+    position: absolute;
+    background: white;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    max-height: 200px;
+    overflow-y: auto;
+    display: none;
+}
+
+.step-suggestion-item {
+    padding: 0.5rem;
+    cursor: pointer;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.step-suggestion-item:hover {
+    background-color: #f8f9fa;
+}
+
+.step-suggestion-item:last-child {
+    border-bottom: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>{{ 'Edit' if requirement else 'Create' }} Requirement</h1>
+                <a href="{{ url_for('search.search') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Search Requirements
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">Title *</label>
+                                    <input type="text" class="form-control" id="title" name="title" 
+                                           value="{{ requirement.title if requirement else '' }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="gherkin_text" class="form-label">Gherkin Text *</label>
+                                    <div class="d-flex gap-2 mb-2">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#templateModal">
+                                            <i class="fas fa-file-code"></i> Templates
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="validateBtn">
+                                            <i class="fas fa-check-circle"></i> Validate
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-info" id="previewBtn">
+                                            <i class="fas fa-eye"></i> Preview
+                                        </button>
+                                    </div>
+                                    <div class="position-relative">
+                                        <textarea class="form-control gherkin-editor" id="gherkin_text" name="gherkin_text" rows="15" required 
+                                                  placeholder="Feature: Your Feature Name&#10;  As a user&#10;  I want to perform an action&#10;  So that I can achieve a goal&#10;&#10;  Scenario: Your scenario name&#10;    Given I am on the homepage&#10;    When I click the button&#10;    Then I should see the result">{{ requirement.gherkin_text if requirement else '' }}</textarea>
+                                        <div class="step-suggestions" id="stepSuggestions"></div>
+                                    </div>
+                                    <div class="form-text">Write your requirement in Gherkin format (Given/When/Then)</div>
+                                    <div id="validationResults"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="project_id" class="form-label">Project *</label>
+                                    <select class="form-select" id="project_id" name="project_id" required>
+                                        <option value="">Select Project</option>
+                                        {% for project in projects %}
+                                            <option value="{{ project.id }}" 
+                                                    {% if (requirement and requirement.project_id == project.id) or (project_id and project_id|int == project.id) %}selected{% endif %}>
+                                                {{ project.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" name="status">
+                                        <option value="Draft" {% if requirement and requirement.status == 'Draft' %}selected{% endif %}>Draft</option>
+                                        <option value="In Review" {% if requirement and requirement.status == 'In Review' %}selected{% endif %}>In Review</option>
+                                        <option value="Approved" {% if requirement and requirement.status == 'Approved' %}selected{% endif %}>Approved</option>
+                                        <option value="Deprecated" {% if requirement and requirement.status == 'Deprecated' %}selected{% endif %}>Deprecated</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="priority" class="form-label">Priority</label>
+                                    <select class="form-select" id="priority" name="priority">
+                                        <option value="Low" {% if requirement and requirement.priority == 'Low' %}selected{% endif %}>Low</option>
+                                        <option value="Medium" {% if requirement and requirement.priority == 'Medium' %}selected{% endif %}>Medium</option>
+                                        <option value="High" {% if requirement and requirement.priority == 'High' %}selected{% endif %}>High</option>
+                                        <option value="Critical" {% if requirement and requirement.priority == 'Critical' %}selected{% endif %}>Critical</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="owner_user_id" class="form-label">Owner</label>
+                                    <select class="form-select" id="owner_user_id" name="owner_user_id">
+                                        <option value="">Unassigned</option>
+                                        {% for user in users %}
+                                            <option value="{{ user.id }}" 
+                                                    {% if requirement and requirement.owner_user_id == user.id %}selected{% endif %}>
+                                                {{ user.username }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="tags" class="form-label">Tags</label>
+                                    <input type="text" class="form-control" id="tags" name="tags" 
+                                           value="{{ requirement.tags|join(', ') if requirement and requirement.tags else '' }}"
+                                           placeholder="tag1, tag2, tag3">
+                                    <div class="form-text">Separate tags with commas</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{{ url_for('search.search') }}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                {{ 'Update' if requirement else 'Create' }} Requirement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Template Modal -->
+<div class="modal fade" id="templateModal" tabindex="-1" aria-labelledby="templateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="templateModalLabel">Gherkin Templates</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="list-group template-dropdown" id="templateList">
+                            <button type="button" class="list-group-item list-group-item-action" data-template="basic_scenario">
+                                <strong>Basic Scenario</strong><br>
+                                <small class="text-muted">Simple feature with one scenario</small>
+                            </button>
+                            <button type="button" class="list-group-item list-group-item-action" data-template="scenario_outline">
+                                <strong>Scenario Outline</strong><br>
+                                <small class="text-muted">Feature with multiple test cases</small>
+                            </button>
+                            <button type="button" class="list-group-item list-group-item-action" data-template="background">
+                                <strong>Background</strong><br>
+                                <small class="text-muted">Feature with common setup steps</small>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="border rounded p-3">
+                            <pre id="templatePreview" class="mb-0" style="background: #f8f9fa; padding: 1rem; border-radius: 0.375rem;"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="useTemplateBtn">Use Template</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previewModalLabel">Gherkin Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="previewContent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Gherkin templates
+const templates = {
+    basic_scenario: `Feature: Basic Feature
+  As a user
+  I want to perform an action
+  So that I can achieve a goal
+
+  Scenario: Basic scenario
+    Given I am on the homepage
+    When I click the login button
+    Then I should see the login form`,
+    
+    scenario_outline: `Feature: Scenario Outline Example
+  As a user
+  I want to test multiple scenarios
+  So that I can verify different inputs
+
+  Scenario Outline: Login with different credentials
+    Given I am on the login page
+    When I enter "<username>" and "<password>"
+    Then I should see "<result>"
+
+    Examples:
+      | username | password | result        |
+      | admin    | admin123 | dashboard     |
+      | user     | user123  | dashboard     |
+      | invalid  | invalid  | error message |`,
+    
+    background: `Feature: Feature with Background
+  As a user
+  I want to perform actions
+  So that I can achieve goals
+
+  Background:
+    Given I am logged in
+    And I am on the main page
+
+  Scenario: First scenario
+    When I click the first button
+    Then I should see the first result
+
+  Scenario: Second scenario
+    When I click the second button
+    Then I should see the second result`
+};
+
+// Common step suggestions
+const stepSuggestions = [
+    'Given I am on the homepage',
+    'Given I am logged in',
+    'Given I am on the login page',
+    'When I click the button',
+    'When I enter my credentials',
+    'When I submit the form',
+    'Then I should see the result',
+    'Then I should be redirected',
+    'Then I should see an error message'
+];
+
+let selectedTemplate = 'basic_scenario';
+
+// Template modal functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const templateList = document.getElementById('templateList');
+    const templatePreview = document.getElementById('templatePreview');
+    const useTemplateBtn = document.getElementById('useTemplateBtn');
+    const validateBtn = document.getElementById('validateBtn');
+    const previewBtn = document.getElementById('previewBtn');
+    const gherkinTextarea = document.getElementById('gherkin_text');
+    const stepSuggestionsDiv = document.getElementById('stepSuggestions');
+    const validationResults = document.getElementById('validationResults');
+
+    // Template selection
+    templateList.addEventListener('click', function(e) {
+        if (e.target.classList.contains('list-group-item')) {
+            // Remove active class from all items
+            templateList.querySelectorAll('.list-group-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to clicked item
+            e.target.classList.add('active');
+            
+            // Update preview
+            selectedTemplate = e.target.dataset.template;
+            templatePreview.textContent = templates[selectedTemplate];
+        }
+    });
+
+    // Use template
+    useTemplateBtn.addEventListener('click', function() {
+        gherkinTextarea.value = templates[selectedTemplate];
+        bootstrap.Modal.getInstance(document.getElementById('templateModal')).hide();
+    });
+
+    // Initialize template preview
+    templatePreview.textContent = templates[selectedTemplate];
+
+    // Validation functionality
+    validateBtn.addEventListener('click', function() {
+        const text = gherkinTextarea.value;
+        
+        // Simple validation (in a real app, this would call the backend)
+        const errors = [];
+        const warnings = [];
+        const suggestions = [];
+        
+        if (!text.trim()) {
+            errors.push('Gherkin text cannot be empty');
+        }
+        
+        if (!text.includes('Feature:')) {
+            errors.push('Missing "Feature:" keyword');
+        }
+        
+        if (!text.includes('Scenario:')) {
+            warnings.push('No scenarios found. Consider adding at least one scenario.');
+        }
+        
+        if (!text.includes('Given') && !text.includes('When') && !text.includes('Then')) {
+            warnings.push('No steps found. Consider adding Given/When/Then steps.');
+        }
+        
+        if (text.includes('Scenario Outline:') && !text.includes('Examples:')) {
+            warnings.push('Scenario Outline should have an Examples section');
+        }
+        
+        if (text.includes('Scenario:') && !text.includes('Background:')) {
+            suggestions.push('Consider adding Background section for common setup steps');
+        }
+        
+        // Display validation results
+        let html = '';
+        
+        if (errors.length > 0) {
+            html += '<div class="validation-error"><strong>Errors:</strong><ul>';
+            errors.forEach(error => {
+                html += `<li>${error}</li>`;
+            });
+            html += '</ul></div>';
+        }
+        
+        if (warnings.length > 0) {
+            html += '<div class="validation-warning"><strong>Warnings:</strong><ul>';
+            warnings.forEach(warning => {
+                html += `<li>${warning}</li>`;
+            });
+            html += '</ul></div>';
+        }
+        
+        if (suggestions.length > 0) {
+            html += '<div class="validation-suggestion"><strong>Suggestions:</strong><ul>';
+            suggestions.forEach(suggestion => {
+                html += `<li>${suggestion}</li>`;
+            });
+            html += '</ul></div>';
+        }
+        
+        if (errors.length === 0 && warnings.length === 0 && suggestions.length === 0) {
+            html = '<div class="validation-success text-success"><i class="fas fa-check-circle"></i> Gherkin syntax is valid!</div>';
+        }
+        
+        validationResults.innerHTML = html;
+    });
+
+    // Preview functionality
+    previewBtn.addEventListener('click', function() {
+        const text = gherkinTextarea.value;
+        const previewContent = document.getElementById('previewContent');
+        
+        // Simple syntax highlighting (in a real app, this would use the backend)
+        let highlighted = text
+            .replace(/Feature:/g, '<span style="color: #007bff; font-weight: bold;">Feature:</span>')
+            .replace(/Scenario:/g, '<span style="color: #28a745; font-weight: bold;">Scenario:</span>')
+            .replace(/Background:/g, '<span style="color: #ffc107; font-weight: bold;">Background:</span>')
+            .replace(/Given /g, '<span style="color: #6f42c1; font-weight: bold;">Given </span>')
+            .replace(/When /g, '<span style="color: #fd7e14; font-weight: bold;">When </span>')
+            .replace(/Then /g, '<span style="color: #e83e8c; font-weight: bold;">Then </span>')
+            .replace(/And /g, '<span style="color: #6c757d; font-weight: bold;">And </span>')
+            .replace(/But /g, '<span style="color: #6c757d; font-weight: bold;">But </span>')
+            .replace(/\n/g, '<br>')
+            .replace(/  /g, '&nbsp;&nbsp;');
+        
+        previewContent.innerHTML = `<pre style="background: #f8f9fa; padding: 1rem; border-radius: 0.375rem; font-family: monospace;">${highlighted}</pre>`;
+        
+        new bootstrap.Modal(document.getElementById('previewModal')).show();
+    });
+
+    // Auto-completion for step suggestions
+    gherkinTextarea.addEventListener('input', function() {
+        const cursorPos = this.selectionStart;
+        const text = this.value;
+        const lineStart = text.lastIndexOf('\n', cursorPos - 1) + 1;
+        const currentLine = text.substring(lineStart, cursorPos);
+        
+        if (currentLine.trim() === '') {
+            stepSuggestionsDiv.style.display = 'none';
+            return;
+        }
+        
+        const suggestions = stepSuggestions.filter(step => 
+            step.toLowerCase().includes(currentLine.toLowerCase())
+        );
+        
+        if (suggestions.length > 0) {
+            stepSuggestionsDiv.innerHTML = suggestions.map(step => 
+                `<div class="step-suggestion-item" data-step="${step}">${step}</div>`
+            ).join('');
+            stepSuggestionsDiv.style.display = 'block';
+        } else {
+            stepSuggestionsDiv.style.display = 'none';
+        }
+    });
+
+    // Handle step suggestion selection
+    stepSuggestionsDiv.addEventListener('click', function(e) {
+        if (e.target.classList.contains('step-suggestion-item')) {
+            const step = e.target.dataset.step;
+            const textarea = document.getElementById('gherkin_text');
+            const cursorPos = textarea.selectionStart;
+            const text = textarea.value;
+            const lineStart = text.lastIndexOf('\n', cursorPos - 1) + 1;
+            
+            textarea.value = text.substring(0, lineStart) + step + text.substring(cursorPos);
+            textarea.focus();
+            textarea.setSelectionRange(lineStart + step.length, lineStart + step.length);
+            
+            stepSuggestionsDiv.style.display = 'none';
+        }
+    });
+
+    // Hide suggestions when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.position-relative')) {
+            stepSuggestionsDiv.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,99 @@
+2025-08-19 08:41:29,277 ERROR: Unhandled Exception: projects/list.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:41:30,286 ERROR: Unhandled Exception: search/index.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:41:31,945 ERROR: Unhandled Exception: search/index.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:41:32,462 ERROR: Unhandled Exception: type object 'ActivityLog' has no attribute 'get_recent_activities' [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:41:34,025 ERROR: Unhandled Exception: search/index.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:45:27,574 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:45:27,616 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:45:27,680 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:45:27,775 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:45:40,422 ERROR: Unhandled Exception: 'owner_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:45:44,835 ERROR: Unhandled Exception: projects/form.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:46:03,003 ERROR: Unhandled Exception: 'owner_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:46:04,201 ERROR: Unhandled Exception: admin/dashboard.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:46:09,636 ERROR: Unhandled Exception: name 'ActivityLog' is not defined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:46:17,169 ERROR: Unhandled Exception: requirements/form.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:46:19,508 ERROR: Unhandled Exception: projects/form.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:46:22,544 ERROR: Unhandled Exception: 'owner_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:46:27,016 ERROR: Unhandled Exception: projects/form.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:46:34,192 ERROR: Unhandled Exception: 'owner_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:46:38,340 ERROR: Unhandled Exception: admin/dashboard.html [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:46:40,473 ERROR: Unhandled Exception: name 'ActivityLog' is not defined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:50:19,408 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:50:19,445 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:50:19,511 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:50:19,536 INFO: Requirements Tracker startup [in /app/app/__init__.py:45]
+2025-08-19 08:51:46,467 ERROR: Unhandled Exception: 'owner_id' is undefined [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:51:57,709 ERROR: Unhandled Exception: (psycopg2.errors.UndefinedFunction) function unnest(text) does not exist
+LINE 1: SELECT DISTINCT unnest(requirements.tags) AS unnest_1 
+                        ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+[SQL: SELECT DISTINCT unnest(requirements.tags) AS unnest_1 
+FROM requirements 
+WHERE requirements.project_id = %(project_id_1)s]
+[parameters: {'project_id_1': 1}]
+(Background on this error at: https://sqlalche.me/e/20/f405) [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:51:57,925 ERROR: Exception on /favicon.ico [GET] [in /usr/local/lib/python3.11/site-packages/flask/app.py:825]
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 867, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 841, in dispatch_request
+    self.raise_routing_exception(req)
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 450, in raise_routing_exception
+    raise request.routing_exception  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/ctx.py", line 353, in match_request
+    result = self.url_adapter.match(return_rule=True)  # type: ignore
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/routing/map.py", line 624, in match
+    raise NotFound() from None
+werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 1455, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 869, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 752, in handle_user_exception
+    return self.handle_http_exception(e)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/app.py", line 727, in handle_http_exception
+    return self.ensure_sync(handler)(e)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/utils/error_handlers.py", line 32, in not_found
+    return render_template('errors/404.html'), 404
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/templating.py", line 152, in render_template
+    return _render(app, template, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/flask/templating.py", line 133, in _render
+    rv = template.render(context)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "/usr/local/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "/app/app/templates/errors/404.html", line 1, in top-level template code
+    {% extends "base.html" %}
+  File "/app/app/templates/base.html", line 656, in top-level template code
+    <a class="nav-link {% if 'projects.' in request.endpoint %}active{% endif %}" href="{{ url_for('projects.list_projects') }}">
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: argument of type 'NoneType' is not iterable
+2025-08-19 08:51:57,928 ERROR: Server Error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application. [in /app/app/utils/error_handlers.py:37]
+2025-08-19 08:52:13,241 ERROR: Unhandled Exception: (psycopg2.errors.UndefinedFunction) function unnest(text) does not exist
+LINE 1: SELECT DISTINCT unnest(requirements.tags) AS unnest_1 
+                        ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+[SQL: SELECT DISTINCT unnest(requirements.tags) AS unnest_1 
+FROM requirements 
+WHERE requirements.project_id = %(project_id_1)s]
+[parameters: {'project_id_1': 1}]
+(Background on this error at: https://sqlalche.me/e/20/f405) [in /app/app/utils/error_handlers.py:45]
+2025-08-19 08:52:57,267 ERROR: Unhandled Exception: name 'ActivityLog' is not defined [in /app/app/utils/error_handlers.py:45]

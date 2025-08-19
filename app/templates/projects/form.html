@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if project else 'Create' }} Project{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>{{ 'Edit' if project else 'Create' }} Project</h1>
+                <a href="{{ url_for('projects.list_projects') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Projects
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Project Name *</label>
+                                    <input type="text" class="form-control" id="name" name="name" 
+                                           value="{{ project.name if project else '' }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="key" class="form-label">Project Key *</label>
+                                    <input type="text" class="form-control" id="key" name="key" 
+                                           value="{{ project.key if project else '' }}" 
+                                           placeholder="e.g., PROJ" required>
+                                    <div class="form-text">Short, unique identifier for the project</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="description" name="description" rows="4">{{ project.description if project else '' }}</textarea>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" name="status">
+                                        <option value="active" {% if project and project.status == 'active' %}selected{% endif %}>Active</option>
+                                        <option value="archived" {% if project and project.status == 'archived' %}selected{% endif %}>Archived</option>
+                                        <option value="completed" {% if project and project.status == 'completed' %}selected{% endif %}>Completed</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="color" class="form-label">Color</label>
+                                    <input type="color" class="form-control form-control-color" id="color" name="color" 
+                                           value="{{ project.color if project else '#3B82F6' }}">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="icon" class="form-label">Icon</label>
+                                    <select class="form-select" id="icon" name="icon">
+                                        <option value="folder" {% if project and project.icon == 'folder' %}selected{% endif %}>📁 Folder</option>
+                                        <option value="rocket" {% if project and project.icon == 'rocket' %}selected{% endif %}>🚀 Rocket</option>
+                                        <option value="code" {% if project and project.icon == 'code' %}selected{% endif %}>💻 Code</option>
+                                        <option value="bug" {% if project and project.icon == 'bug' %}selected{% endif %}>🐛 Bug</option>
+                                        <option value="star" {% if project and project.icon == 'star' %}selected{% endif %}>⭐ Star</option>
+                                        <option value="heart" {% if project and project.icon == 'heart' %}selected{% endif %}>❤️ Heart</option>
+                                        <option value="lightbulb" {% if project and project.icon == 'lightbulb' %}selected{% endif %}>💡 Lightbulb</option>
+                                        <option value="cog" {% if project and project.icon == 'cog' %}selected{% endif %}>⚙️ Cog</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{{ url_for('projects.list_projects') }}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                {{ 'Update' if project else 'Create' }} Project
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Help - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-question-circle me-2 text-primary"></i>Help & Documentation
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h4>Getting Started</h4>
+                        <p class="text-muted mb-4">
+                            Requirements Tracker helps you manage software requirements using Gherkin syntax and provides comprehensive tracking and traceability features.
+                        </p>
+                        
+                        <h5>Creating Projects</h5>
+                        <p>Start by creating a project to organize your requirements:</p>
+                        <ol>
+                            <li>Click "New Project" from the dashboard or projects page</li>
+                            <li>Enter a project name, key, and description</li>
+                            <li>Choose a color and icon for visual identification</li>
+                            <li>Save the project to start adding requirements</li>
+                        </ol>
+                        
+                        <h5>Adding Requirements</h5>
+                        <p>Create requirements using Gherkin syntax:</p>
+                        <ol>
+                            <li>Navigate to a project and click "New Requirement"</li>
+                            <li>Enter a descriptive title</li>
+                            <li>Write your requirement in Gherkin format (Given/When/Then)</li>
+                            <li>Set the status, priority, and assign an owner</li>
+                            <li>Add relevant tags for categorization</li>
+                        </ol>
+                        
+                        <h5>Gherkin Syntax</h5>
+                        <p>Use standard Gherkin syntax for your requirements:</p>
+                        <pre class="bg-light p-3 rounded"><code>Feature: User Authentication
+  As a user
+  I want to log in to the system
+  So that I can access my account
+
+  Scenario: Successful login
+    Given I am on the login page
+    When I enter valid credentials
+    And I click the login button
+    Then I should be redirected to the dashboard
+    And I should see my user information</code></pre>
+                        
+                        <h5>Searching Requirements</h5>
+                        <p>Find requirements quickly using the search feature:</p>
+                        <ul>
+                            <li>Use the search bar in the navigation</li>
+                            <li>Search by title, content, or tags</li>
+                            <li>Filter by project, status, priority, or owner</li>
+                            <li>Use advanced search for complex queries</li>
+                        </ul>
+                        
+                        <h5>Linking Requirements</h5>
+                        <p>Create traceability between requirements:</p>
+                        <ul>
+                            <li>View a requirement and click "Link Requirement"</li>
+                            <li>Choose the target requirement and link type</li>
+                            <li>Link types include: relates-to, depends-on, duplicates</li>
+                            <li>View all linked requirements in the requirement details</li>
+                        </ul>
+                        
+                        <h5>Version History</h5>
+                        <p>Track changes to requirements over time:</p>
+                        <ul>
+                            <li>Every change creates a new version</li>
+                            <li>View the complete history of changes</li>
+                            <li>Restore previous versions if needed</li>
+                            <li>See who made changes and when</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5>Quick Tips</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                                        Use descriptive titles for requirements
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                                        Tag requirements for easy filtering
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                                        Link related requirements for traceability
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                                        Use consistent Gherkin syntax
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                                        Update status as requirements progress
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-3">
+                            <div class="card-body">
+                                <h5>Keyboard Shortcuts</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-1">
+                                        <kbd>Ctrl</kbd> + <kbd>K</kbd> - Quick search
+                                    </li>
+                                    <li class="mb-1">
+                                        <kbd>Ctrl</kbd> + <kbd>N</kbd> - New requirement
+                                    </li>
+                                    <li class="mb-1">
+                                        <kbd>Ctrl</kbd> + <kbd>P</kbd> - New project
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="text-muted mb-0">
+                        Need more help? Contact your system administrator.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

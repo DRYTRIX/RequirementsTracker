@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}History: {{ requirement.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- History Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <div class="bg-info rounded-circle d-flex align-items-center justify-content-center" 
+                             style="width: 48px; height: 48px;">
+                            <i class="fas fa-history text-white"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="mb-1">Version History: {{ requirement.title }}</h1>
+                        <p class="text-muted mb-0">
+                            <span class="badge bg-{{ 'success' if requirement.status == 'Approved' else 'warning' if requirement.status == 'In Review' else 'secondary' }} me-2">
+                                {{ requirement.status }}
+                            </span>
+                            <span class="badge bg-{{ 'danger' if requirement.priority == 'Critical' else 'warning' if requirement.priority == 'High' else 'info' if requirement.priority == 'Medium' else 'secondary' }} me-2">
+                                {{ requirement.priority }}
+                            </span>
+                            {% if requirement.project %}
+                                <span class="badge bg-{{ 'success' if requirement.project.status == 'active' else 'info' if requirement.project.status == 'completed' else 'warning' if requirement.project.status == 'archived' else 'primary' }}">{{ requirement.project.name }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('requirements.view_requirement', requirement_id=requirement.id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Requirement
+                    </a>
+                    <a href="{{ url_for('requirements.edit_requirement', requirement_id=requirement.id) }}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                </div>
+            </div>
+
+            <!-- Version History -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Version History
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if versions %}
+                        <div class="timeline">
+                            {% for version in versions %}
+                            <div class="timeline-item mb-4">
+                                <div class="row">
+                                    <div class="col-md-2">
+                                        <div class="version-badge">
+                                            <span class="badge bg-primary fs-6">Version {{ version.version }}</span>
+                                            <small class="text-muted d-block mt-1">{{ version.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-10">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="mb-0">{{ version.title }}</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6>Changes:</h6>
+                                                        <ul class="list-unstyled">
+                                                            {% if version.title != requirement.title %}
+                                                                <li><i class="fas fa-edit text-primary"></i> Title updated</li>
+                                                            {% endif %}
+                                                            {% if version.gherkin_text != requirement.gherkin_text %}
+                                                                <li><i class="fas fa-code text-primary"></i> Gherkin text updated</li>
+                                                            {% endif %}
+                                                            {% if version.status != requirement.status %}
+                                                                <li><i class="fas fa-flag text-primary"></i> Status changed to {{ version.status }}</li>
+                                                            {% endif %}
+                                                            {% if version.priority != requirement.priority %}
+                                                                <li><i class="fas fa-exclamation-triangle text-primary"></i> Priority changed to {{ version.priority }}</li>
+                                                            {% endif %}
+                                                            {% if version.project_id != requirement.project_id %}
+                                                                <li><i class="fas fa-folder text-primary"></i> Project changed</li>
+                                                            {% endif %}
+                                                            {% if version.owner_user_id != requirement.owner_user_id %}
+                                                                <li><i class="fas fa-user text-primary"></i> Owner changed</li>
+                                                            {% endif %}
+                                                            {% if version.tags != requirement.tags %}
+                                                                <li><i class="fas fa-tags text-primary"></i> Tags updated</li>
+                                                            {% endif %}
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6>Gherkin Preview:</h6>
+                                                        {% if version.gherkin_text %}
+                                                            <pre class="bg-light p-2 rounded small" style="max-height: 150px; overflow-y: auto;">{{ version.gherkin_text[:300] }}{% if version.gherkin_text|length > 300 %}...{% endif %}</pre>
+                                                        {% else %}
+                                                            <p class="text-muted small">No Gherkin text</p>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                
+                                                {% if version.version > 1 %}
+                                                <div class="mt-3">
+                                                    <form method="POST" action="{{ url_for('requirements.restore_version', requirement_id=requirement.id, version=version.version) }}" 
+                                                          style="display: inline;" onsubmit="return confirm('Are you sure you want to restore this version? This will create a new version with the old content.')">
+                                                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                                                            <i class="fas fa-undo"></i> Restore This Version
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No version history</h4>
+                            <p class="text-muted">This requirement hasn't been modified yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+}
+
+.timeline-item {
+    position: relative;
+}
+
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 3rem;
+    bottom: -2rem;
+    width: 2px;
+    background-color: #dee2e6;
+}
+
+.version-badge {
+    text-align: center;
+}
+
+.version-badge .badge {
+    padding: 0.5rem 1rem;
+}
+</style>
+{% endblock %}
