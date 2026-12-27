@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}{% if user %}Edit{% else %}New{% endif %} User - Requirements Tracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.admin_dashboard') }}">Admin</a></li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.list_users') }}">Users</a></li>
+                            <li class="breadcrumb-item active">{% if user %}Edit{% else %}New{% endif %}</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-user text-primary"></i> 
+                        {% if user %}Edit User{% else %}New User{% endif %}
+                    </h1>
+                </div>
+                <div>
+                    <a href="{{ url_for('admin.list_users') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Users
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit"></i> User Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Username</label>
+                                    <input type="text" id="username" name="username" class="form-control" 
+                                           value="{{ user.username if user else request.form.get('username', '') }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="role" class="form-label">Role</label>
+                                    <select id="role" name="role" class="form-select">
+                                        {% set selected_role = (user.role if user else request.form.get('role', 'user')) %}
+                                        <option value="user" {% if selected_role == 'user' %}selected{% endif %}>User</option>
+                                        <option value="admin" {% if selected_role == 'admin' %}selected{% endif %}>Admin</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {% set active_checked = (user.is_active if user else (request.form.get('is_active', '1') == '1')) %}
+                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" {% if active_checked %}checked{% endif %}>
+                                <label class="form-check-label" for="is_active">Active</label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('admin.list_users') }}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> 
+                                {% if user %}Update User{% else %}Create User{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Help
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h6>Username</h6>
+                    <p class="text-muted small">Choose a unique username for the user. This will be used for login.</p>
+                    
+                    <h6>Role</h6>
+                    <p class="text-muted small">
+                        <strong>User:</strong> Can view and manage requirements, projects, and comments.<br>
+                        <strong>Admin:</strong> Can manage users, projects, and system settings.
+                    </p>
+                    
+                    <h6>Active Status</h6>
+                    <p class="text-muted small">Inactive users cannot log in or access the system.</p>
+                    
+                    {% if user %}
+                    <hr>
+                    <h6>User Statistics</h6>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="h5 text-primary">{{ user.get_requirements_count() }}</div>
+                            <small class="text-muted">Requirements</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="h5 text-success">{{ user.comments.count() }}</div>
+                            <small class="text-muted">Comments</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Account Information</h6>
+                        <small class="text-muted">
+                            <div>Created: {{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                            {% if user.last_login_at %}
+                            <div>Last Login: {{ user.last_login_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                            {% else %}
+                            <div>Last Login: Never</div>
+                            {% endif %}
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if user and user.id != current_user.id %}
+            <div class="card mt-3 border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Danger Zone
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small">These actions cannot be undone.</p>
+                    <button type="button" class="btn btn-danger btn-sm" 
+                            onclick="showDeleteUserModal('{{ user.id }}', '{{ user.username }}')">
+                        <i class="fas fa-trash"></i> Delete User
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Delete User Modal -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-trash me-2 text-danger"></i>Delete User
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning:</strong> This action cannot be undone.
+                </div>
+                <p>Are you sure you want to delete the user <strong id="deleteUserName"></strong>?</p>
+                <p class="text-muted mb-0">This will permanently remove the user and all their data cannot be recovered.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </button>
+                <form method="POST" id="deleteUserForm" class="d-inline">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Delete User
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Function to show delete user modal
+function showDeleteUserModal(userId, username) {
+    document.getElementById('deleteUserName').textContent = username;
+    document.getElementById('deleteUserForm').action = "{{ url_for('admin.delete_user', user_id=0) }}".replace('0', userId);
+    new bootstrap.Modal(document.getElementById('deleteUserModal')).show();
+}
+
+// Add loading state to delete user form
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('deleteUserForm').addEventListener('submit', function(e) {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<div class="loading-spinner me-2"></div>Deleting...';
+        submitBtn.disabled = true;
+    });
+});
+</script>
+{% endblock %}

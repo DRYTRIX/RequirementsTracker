@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}400 Bad Request{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">400 Bad Request</h4>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">The request could not be processed due to invalid syntax or missing parameters.</p>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-primary">Go Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.metric-card {
+    transition: transform 0.2s;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+    margin-bottom: 2rem;
+}
+
+.trend-indicator {
+    font-size: 0.875rem;
+}
+
+.trend-up {
+    color: #28a745;
+}
+
+.trend-down {
+    color: #dc3545;
+}
+
+.trend-neutral {
+    color: #6c757d;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Analytics Dashboard</h1>
+                <div>
+                    <a href="{{ url_for('analytics.reports') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-file-alt"></i> Reports
+                    </a>
+                    <a href="{{ url_for('search.search') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-search"></i> Search
+                    </a>
+                </div>
+            </div>
+
+            <!-- Overview Metrics -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card metric-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title text-muted">Total Requirements</h6>
+                                    <h3 class="mb-0" id="totalRequirements">-</h3>
+                                </div>
+                                <div class="text-primary">
+                                    <i class="fas fa-file-alt fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card metric-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title text-muted">Active Projects</h6>
+                                    <h3 class="mb-0" id="totalProjects">-</h3>
+                                </div>
+                                <div class="text-success">
+                                    <i class="fas fa-project-diagram fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card metric-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title text-muted">Recent Requirements</h6>
+                                    <h3 class="mb-0" id="recentRequirements">-</h3>
+                                    <small class="text-muted">Last 30 days</small>
+                                </div>
+                                <div class="text-info">
+                                    <i class="fas fa-clock fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card metric-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title text-muted">Total Users</h6>
+                                    <h3 class="mb-0" id="totalUsers">-</h3>
+                                </div>
+                                <div class="text-warning">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row mb-4">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Status Distribution</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="statusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Priority Distribution</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="priorityChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trends Row -->
+            <div class="row mb-4">
+                <div class="col-md-8 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Requirements Trend</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Quality Metrics</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Comment Coverage</span>
+                                    <span id="commentCoverage">-</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" id="commentProgress" role="progressbar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Link Coverage</span>
+                                    <span id="linkCoverage">-</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" id="linkProgress" role="progressbar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Tag Coverage</span>
+                                    <span id="tagCoverage">-</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-info" id="tagProgress" role="progressbar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Stats Row -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Requirements by Project</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="projectChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Top Contributors</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="contributorsList">
+                                <div class="text-center text-muted">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Chart.js configuration
+Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+Chart.defaults.font.size = 12;
+
+let statusChart, priorityChart, trendChart, projectChart;
+
+// Load overview statistics
+async function loadOverviewStats() {
+    try {
+        const response = await fetch('/api/analytics/overview');
+        const data = await response.json();
+        
+        // Update metric cards
+        document.getElementById('totalRequirements').textContent = data.total_requirements;
+        document.getElementById('totalProjects').textContent = data.total_projects;
+        document.getElementById('totalUsers').textContent = data.total_users;
+        document.getElementById('recentRequirements').textContent = data.recent_requirements;
+        
+        // Create status distribution chart
+        createStatusChart(data.status_distribution);
+        
+        // Create priority distribution chart
+        createPriorityChart(data.priority_distribution);
+        
+    } catch (error) {
+        console.error('Error loading overview stats:', error);
+    }
+}
+
+// Load trends data
+async function loadTrendsData() {
+    try {
+        const response = await fetch('/api/analytics/trends?days=30');
+        const data = await response.json();
+        
+        createTrendChart(data.requirements_trend);
+        
+    } catch (error) {
+        console.error('Error loading trends data:', error);
+    }
+}
+
+// Load project statistics
+async function loadProjectStats() {
+    try {
+        const response = await fetch('/api/analytics/project-stats');
+        const data = await response.json();
+        
+        createProjectChart(data.project_stats);
+        updateContributorsList(data.top_contributors);
+        
+    } catch (error) {
+        console.error('Error loading project stats:', error);
+    }
+}
+
+// Load quality metrics
+async function loadQualityMetrics() {
+    try {
+        const response = await fetch('/api/analytics/quality-metrics');
+        const data = await response.json();
+        
+        updateQualityMetrics(data);
+        
+    } catch (error) {
+        console.error('Error loading quality metrics:', error);
+    }
+}
+
+function createStatusChart(statusData) {
+    const ctx = document.getElementById('statusChart').getContext('2d');
+    
+    const colors = {
+        'Draft': '#6c757d',
+        'In Review': '#ffc107',
+        'Approved': '#28a745',
+        'Deprecated': '#dc3545'
+    };
+    
+    statusChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: statusData.map(item => item.status),
+            datasets: [{
+                data: statusData.map(item => item.count),
+                backgroundColor: statusData.map(item => colors[item.status] || '#6c757d'),
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function createPriorityChart(priorityData) {
+    const ctx = document.getElementById('priorityChart').getContext('2d');
+    
+    const colors = {
+        'Low': '#28a745',
+        'Medium': '#ffc107',
+        'High': '#fd7e14',
+        'Critical': '#dc3545'
+    };
+    
+    priorityChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: priorityData.map(item => item.priority),
+            datasets: [{
+                data: priorityData.map(item => item.count),
+                backgroundColor: priorityData.map(item => colors[item.priority] || '#6c757d'),
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function createTrendChart(trendData) {
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    
+    trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: trendData.map(item => item.date),
+            datasets: [{
+                label: 'Requirements Created',
+                data: trendData.map(item => item.count),
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+function createProjectChart(projectData) {
+    const ctx = document.getElementById('projectChart').getContext('2d');
+    
+    projectChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: projectData.map(item => item.project_name),
+            datasets: [{
+                label: 'Requirements',
+                data: projectData.map(item => item.requirement_count),
+                backgroundColor: 'rgba(0, 123, 255, 0.8)',
+                borderColor: '#007bff',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+function updateContributorsList(contributors) {
+    const container = document.getElementById('contributorsList');
+    
+    if (contributors.length === 0) {
+        container.innerHTML = '<div class="text-center text-muted">No data available</div>';
+        return;
+    }
+    
+    const html = contributors.map((contributor, index) => `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex align-items-center">
+                <span class="badge bg-primary me-2">${index + 1}</span>
+                <span>${contributor.username}</span>
+            </div>
+            <span class="badge bg-secondary">${contributor.requirement_count}</span>
+        </div>
+    `).join('');
+    
+    container.innerHTML = html;
+}
+
+function updateQualityMetrics(data) {
+    document.getElementById('commentCoverage').textContent = data.comment_coverage + '%';
+    document.getElementById('linkCoverage').textContent = data.link_coverage + '%';
+    document.getElementById('tagCoverage').textContent = data.tag_coverage + '%';
+    
+    document.getElementById('commentProgress').style.width = data.comment_coverage + '%';
+    document.getElementById('linkProgress').style.width = data.link_coverage + '%';
+    document.getElementById('tagProgress').style.width = data.tag_coverage + '%';
+}
+
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    loadOverviewStats();
+    loadTrendsData();
+    loadProjectStats();
+    loadQualityMetrics();
+    
+    // Refresh data every 5 minutes
+    setInterval(() => {
+        loadOverviewStats();
+        loadTrendsData();
+        loadProjectStats();
+        loadQualityMetrics();
+    }, 300000);
+});
+</script>
+{% endblock %}

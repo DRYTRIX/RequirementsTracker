@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-edit me-2 text-primary"></i>Edit Profile
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="username" 
+                               value="{{ current_user.username }}" 
+                               readonly>
+                        <div class="form-text">Username cannot be changed</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" 
+                               class="form-control" 
+                               id="email" 
+                               name="email" 
+                               value="{{ current_user.email or '' }}" 
+                               placeholder="Enter your email address">
+                        <div class="form-text">Optional: Add an email address for notifications</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Account Status</label>
+                        <div class="form-control-plaintext">
+                            {% if current_user.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <div class="form-control-plaintext">
+                            {% if current_user.is_admin %}
+                                <span class="badge bg-warning">Administrator</span>
+                            {% else %}
+                                <span class="badge bg-secondary">User</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Member Since</label>
+                        <div class="form-control-plaintext">
+                            {{ current_user.created_at.strftime('%B %d, %Y') }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Last Login</label>
+                        <div class="form-control-plaintext">
+                            {% if current_user.last_login_at %}
+                                {{ current_user.last_login_at.strftime('%B %d, %Y at %H:%M') }}
+                            {% else %}
+                                <span class="text-muted">Never</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('auth.profile') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Profile
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-info-circle me-2 text-info"></i>Profile Information
+                </h5>
+                <p class="card-text text-muted">
+                    Your profile information is used to personalize your experience. 
+                    The email address is optional and can be used for future notification features.
+                </p>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="h4 text-primary mb-1">{{ current_user.get_requirements_count() }}</div>
+                        <small class="text-muted">Requirements</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="h4 text-success mb-1">{{ current_user.comments.count() }}</div>
+                        <small class="text-muted">Comments</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="h4 text-info mb-1">{{ current_user.activities.count() }}</div>
+                        <small class="text-muted">Activities</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-focus on email field
+    document.getElementById('email').focus();
+    
+    // Handle form submission
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const email = document.getElementById('email').value.trim();
+        
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+        submitBtn.disabled = true;
+    });
+</script>
+{% endblock %}

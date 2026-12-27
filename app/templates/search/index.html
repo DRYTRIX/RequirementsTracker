@@ -1,0 +1,375 @@
+{% extends "base.html" %}
+
+{% block title %}Search Requirements{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Search Requirements</h1>
+                <div>
+                    <a href="{{ url_for('search.saved_searches') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-bookmark"></i> Saved Searches
+                    </a>
+                    <a href="{{ url_for('search.export_search_results') }}" class="btn btn-outline-success">
+                        <i class="fas fa-download"></i> Export Results
+                    </a>
+                </div>
+            </div>
+
+            <!-- Search Form -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Search Criteria</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" id="searchForm">
+                        <!-- Basic Search -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="query" class="form-label">Search Query</label>
+                                <input type="text" name="query" id="query" class="form-control" 
+                                       placeholder="Search in title, content, or tags..." value="{{ query or '' }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="project_id" class="form-label">Project</label>
+                                <select name="project_id" id="project_id" class="form-select">
+                                    <option value="">All Projects</option>
+                                    {% for project in projects %}
+                                        <option value="{{ project.id }}" {% if project_id and project_id|int == project.id %}selected{% endif %}>
+                                            {{ project.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="status" class="form-label">Status</label>
+                                <select name="status" id="status" class="form-select">
+                                    <option value="">All Statuses</option>
+                                    <option value="Draft" {% if status == 'Draft' %}selected{% endif %}>Draft</option>
+                                    <option value="In Review" {% if status == 'In Review' %}selected{% endif %}>In Review</option>
+                                    <option value="Approved" {% if status == 'Approved' %}selected{% endif %}>Approved</option>
+                                    <option value="Deprecated" {% if status == 'Deprecated' %}selected{% endif %}>Deprecated</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Advanced Filters -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3">
+                                <label for="priority" class="form-label">Priority</label>
+                                <select name="priority" id="priority" class="form-select">
+                                    <option value="">All Priorities</option>
+                                    <option value="Low" {% if priority == 'Low' %}selected{% endif %}>Low</option>
+                                    <option value="Medium" {% if priority == 'Medium' %}selected{% endif %}>Medium</option>
+                                    <option value="High" {% if priority == 'High' %}selected{% endif %}>High</option>
+                                    <option value="Critical" {% if priority == 'Critical' %}selected{% endif %}>Critical</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="owner_id" class="form-label">Owner</label>
+                                <select name="owner_id" id="owner_id" class="form-select">
+                                    <option value="">All Owners</option>
+                                    {% for user in users %}
+                                        <option value="{{ user.id }}" {% if owner_id and owner_id|int == user.id %}selected{% endif %}>
+                                            {{ user.username }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="tag" class="form-label">Tag</label>
+                                <select name="tag" id="tag" class="form-select">
+                                    <option value="">All Tags</option>
+                                    {% for tag_item in tags %}
+                                        <option value="{{ tag_item }}" {% if tag == tag_item %}selected{% endif %}>{{ tag_item }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="complexity" class="form-label">Complexity</label>
+                                <select name="complexity" id="complexity" class="form-select">
+                                    <option value="">All Complexities</option>
+                                    <option value="simple" {% if complexity == 'simple' %}selected{% endif %}>Simple</option>
+                                    <option value="medium" {% if complexity == 'medium' %}selected{% endif %}>Medium</option>
+                                    <option value="complex" {% if complexity == 'complex' %}selected{% endif %}>Complex</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Date Range and Additional Filters -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3">
+                                <label for="date_from" class="form-label">Created From</label>
+                                <input type="date" name="date_from" id="date_from" class="form-control" value="{{ date_from or '' }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="date_to" class="form-label">Created To</label>
+                                <input type="date" name="date_to" id="date_to" class="form-control" value="{{ date_to or '' }}">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="has_comments" class="form-label">Has Comments</label>
+                                <select name="has_comments" id="has_comments" class="form-select">
+                                    <option value="">Any</option>
+                                    <option value="true" {% if has_comments %}selected{% endif %}>Yes</option>
+                                    <option value="false" {% if has_comments == False %}selected{% endif %}>No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="has_links" class="form-label">Has Links</label>
+                                <select name="has_links" id="has_links" class="form-select">
+                                    <option value="">Any</option>
+                                    <option value="true" {% if has_links %}selected{% endif %}>Yes</option>
+                                    <option value="false" {% if has_links == False %}selected{% endif %}>No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="sort_by" class="form-label">Sort By</label>
+                                <select name="sort_by" id="sort_by" class="form-select">
+                                    <option value="updated_at" {% if sort_by == 'updated_at' %}selected{% endif %}>Updated</option>
+                                    <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Created</option>
+                                    <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title</option>
+                                    <option value="status" {% if sort_by == 'status' %}selected{% endif %}>Status</option>
+                                    <option value="priority" {% if sort_by == 'priority' %}selected{% endif %}>Priority</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-primary me-2">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                                <a href="{{ url_for('search.search') }}" class="btn btn-outline-secondary me-2">Clear</a>
+                                <button type="button" class="btn btn-outline-info" onclick="saveSearch()">
+                                    <i class="fas fa-bookmark"></i> Save Search
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Search Results -->
+            {% if results %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            Search Results 
+                            {% if results.total %}
+                                <span class="badge bg-secondary">{{ results.total }} found</span>
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if results.items %}
+                            <div class="list-group">
+                                {% for requirement in results.items %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">
+                                                    <a href="{{ url_for('requirements.view_requirement', requirement_id=requirement.id) }}">
+                                                        {{ requirement.title }}
+                                                    </a>
+                                                </h6>
+                                                <p class="mb-1 text-muted">{{ requirement.gherkin_text[:200] }}{% if requirement.gherkin_text|length > 200 %}...{% endif %}</p>
+                                                <div class="d-flex gap-2 mt-2">
+                                                    <span class="badge bg-{{ 'success' if requirement.status == 'Approved' else 'warning' if requirement.status == 'In Review' else 'secondary' }}">
+                                                        {{ requirement.status }}
+                                                    </span>
+                                                    <span class="badge bg-{{ 'danger' if requirement.priority == 'Critical' else 'warning' if requirement.priority == 'High' else 'info' if requirement.priority == 'Medium' else 'secondary' }}">
+                                                        {{ requirement.priority }}
+                                                    </span>
+                                                    {% if requirement.project %}
+                                                        <span class="badge bg-{{ 'success' if requirement.project.status == 'active' else 'info' if requirement.project.status == 'completed' else 'warning' if requirement.project.status == 'archived' else 'primary' }}">{{ requirement.project.name }}</span>
+                                                    {% endif %}
+                                                    {% for tag in requirement.tags_list[:3] %}
+                                                        <span class="badge bg-light text-dark">{{ tag }}</span>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                            <div class="text-end">
+                                                <small class="text-muted">
+                                                    {{ requirement.owner.username if requirement.owner else 'Unassigned' }}<br>
+                                                    {{ requirement.updated_at.strftime('%Y-%m-%d') }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Pagination -->
+                            {% if results.pages > 1 %}
+                                <nav aria-label="Search results pagination" class="mt-4">
+                                    <ul class="pagination justify-content-center">
+                                        {% if results.has_prev %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="{{ url_for('search.search', page=results.prev_num, **request.args) }}">Previous</a>
+                                            </li>
+                                        {% endif %}
+                                        
+                                        {% for page_num in results.iter_pages() %}
+                                            {% if page_num %}
+                                                <li class="page-item {% if page_num == results.page %}active{% endif %}">
+                                                    <a class="page-link" href="{{ url_for('search.search', page=page_num, **request.args) }}">{{ page_num }}</a>
+                                                </li>
+                                            {% else %}
+                                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                                            {% endif %}
+                                        {% endfor %}
+                                        
+                                        {% if results.has_next %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="{{ url_for('search.search', page=results.next_num, **request.args) }}">Next</a>
+                                            </li>
+                                        {% endif %}
+                                    </ul>
+                                </nav>
+                            {% endif %}
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                                <h3>No results found</h3>
+                                <p class="text-muted">Try adjusting your search criteria.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% elif query or project_id or status or priority or owner_id or tag %}
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h3>No results found</h3>
+                    <p class="text-muted">Try adjusting your search criteria.</p>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h3>Search Requirements</h3>
+                    <p class="text-muted">Enter your search criteria above to find requirements.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Save Search Modal -->
+<div class="modal fade" id="saveSearchModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Save Search</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="saveSearchForm">
+                    <div class="mb-3">
+                        <label for="searchName" class="form-label">Search Name *</label>
+                        <input type="text" class="form-control" id="searchName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="searchDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="searchDescription" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="searchPublic">
+                            <label class="form-check-label" for="searchPublic">
+                                Make this search public (visible to all users)
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitSaveSearch()">Save Search</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function saveSearch() {
+    // Check if there are any search parameters
+    const form = document.getElementById('searchForm');
+    const formData = new FormData(form);
+    let hasParams = false;
+    
+    for (let [key, value] of formData.entries()) {
+        if (value && key !== 'page') {
+            hasParams = true;
+            break;
+        }
+    }
+    
+    if (!hasParams) {
+        alert('Please enter some search criteria before saving.');
+        return;
+    }
+    
+    // Show the save search modal
+    new bootstrap.Modal(document.getElementById('saveSearchModal')).show();
+}
+
+function submitSaveSearch() {
+    const name = document.getElementById('searchName').value.trim();
+    const description = document.getElementById('searchDescription').value.trim();
+    const isPublic = document.getElementById('searchPublic').checked;
+    
+    if (!name) {
+        alert('Please enter a search name.');
+        return;
+    }
+    
+    // Get current search parameters
+    const form = document.getElementById('searchForm');
+    const formData = new FormData(form);
+    
+    // Add the save search parameters
+    formData.append('name', name);
+    formData.append('description', description);
+    formData.append('is_public', isPublic);
+    
+    // Submit the save request
+    fetch('/search/save', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Search saved successfully!');
+            bootstrap.Modal.getInstance(document.getElementById('saveSearchModal')).hide();
+            document.getElementById('saveSearchForm').reset();
+        } else {
+            alert('Error saving search: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error saving search. Please try again.');
+    });
+}
+
+// Auto-complete for search query
+document.getElementById('query').addEventListener('input', function() {
+    const query = this.value.trim();
+    if (query.length >= 2) {
+        fetch(`/search/suggestions?query=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(suggestions => {
+                // In a real implementation, you would show these suggestions
+                // For now, we'll just log them
+                console.log('Search suggestions:', suggestions);
+            })
+            .catch(error => {
+                console.error('Error fetching suggestions:', error);
+            });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}About - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-info-circle me-2 text-primary"></i>About Requirements Tracker
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <img src="{{ url_for('static', filename='images/drytrix-logo.svg') }}" alt="DryTrix Logo" class="mb-3" width="80" height="80">
+                    <h4>Requirements Tracker</h4>
+                    <p class="text-muted">Version {{ app_version }}</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Features</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Gherkin requirements with syntax highlighting
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Version history and change tracking
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Full-text search and filtering
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Requirement traceability and linking
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Project organization and management
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Activity logging and audit trails
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Technology</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-code text-primary me-2"></i>
+                                Python Flask web framework
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-database text-primary me-2"></i>
+                                PostgreSQL database
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-docker text-primary me-2"></i>
+                                Docker containerization
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-search text-primary me-2"></i>
+                                Full-text search with Whoosh
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-file-alt text-primary me-2"></i>
+                                Gherkin parsing with Behave
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="text-muted mb-0">
+                        Built with ❤️ by <strong>DryTrix</strong>
+                    </p>
+                    <small class="text-muted">
+                        Internal requirements management tool
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

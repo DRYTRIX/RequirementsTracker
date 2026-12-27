@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>User Management</h1>
+                <a href="{{ url_for('admin.create_user') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create User
+                </a>
+            </div>
+
+            <!-- Users List -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Users</h5>
+                </div>
+                <div class="card-body">
+                    {% if users %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Last Login</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user in users %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-sm me-2">
+                                                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white" 
+                                                         style="width: 32px; height: 32px;">
+                                                        {{ user.username[0].upper() }}
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <strong>{{ user.username }}</strong>
+                                                    {% if user.id == current_user.id %}
+                                                        <span class="badge bg-info ms-1">You</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ user.email or 'No email' }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'danger' if user.is_admin else 'secondary' }}">
+                                                {{ 'Admin' if user.is_admin else 'User' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if user.is_active else 'danger' }}">
+                                                {{ 'Active' if user.is_active else 'Inactive' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ user.created_at.strftime('%Y-%m-%d') }}</small>
+                                        </td>
+                                        <td>
+                                            {% if user.last_login_at %}
+                                                <small class="text-muted">{{ user.last_login_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                            {% else %}
+                                                <span class="text-muted">Never</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" 
+                                                   class="btn btn-outline-secondary">Edit</a>
+                                                {% if user.id != current_user.id %}
+                                                    {% if user.is_active %}
+                                                        <button type="button" class="btn btn-outline-warning" 
+                                                                onclick="deactivateUser({{ user.id }}, '{{ user.username }}')">
+                                                            Deactivate
+                                                        </button>
+                                                    {% else %}
+                                                        <button type="button" class="btn btn-outline-success" 
+                                                                onclick="activateUser({{ user.id }}, '{{ user.username }}')">
+                                                            Activate
+                                                        </button>
+                                                    {% endif %}
+                                                    <button type="button" class="btn btn-outline-danger" 
+                                                            onclick="deleteUser({{ user.id }}, '{{ user.username }}')">
+                                                        Delete
+                                                    </button>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if users.pages > 1 %}
+                            <nav aria-label="Users pagination" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    {% if users.has_prev %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('admin.list_users', page=users.prev_num) }}">Previous</a>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    {% for page_num in users.iter_pages() %}
+                                        {% if page_num %}
+                                            <li class="page-item {% if page_num == users.page %}active{% endif %}">
+                                                <a class="page-link" href="{{ url_for('admin.list_users', page=page_num) }}">{{ page_num }}</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if users.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('admin.list_users', page=users.next_num) }}">Next</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h3>No users found</h3>
+                            <p class="text-muted">Get started by creating your first user.</p>
+                            <a href="{{ url_for('admin.create_user') }}" class="btn btn-primary">Create User</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete User Modal -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete user <strong id="deleteUserName"></strong>?</p>
+                <p class="text-danger">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteUserForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Delete User</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activate/Deactivate User Modal -->
+<div class="modal fade" id="userStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userStatusModalTitle">Change User Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="userStatusModalBody"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="userStatusForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn" id="userStatusSubmitBtn">Confirm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function deleteUser(userId, username) {
+    document.getElementById('deleteUserName').textContent = username;
+    document.getElementById('deleteUserForm').action = "{{ url_for('admin.delete_user', user_id=0) }}".replace('0', userId);
+    new bootstrap.Modal(document.getElementById('deleteUserModal')).show();
+}
+
+function activateUser(userId, username) {
+    document.getElementById('userStatusModalTitle').textContent = 'Activate User';
+    document.getElementById('userStatusModalBody').textContent = `Are you sure you want to activate user ${username}?`;
+    document.getElementById('userStatusSubmitBtn').textContent = 'Activate';
+    document.getElementById('userStatusSubmitBtn').className = 'btn btn-success';
+    document.getElementById('userStatusForm').action = "{{ url_for('admin.activate_user', user_id=0) }}".replace('0', userId);
+    new bootstrap.Modal(document.getElementById('userStatusModal')).show();
+}
+
+function deactivateUser(userId, username) {
+    document.getElementById('userStatusModalTitle').textContent = 'Deactivate User';
+    document.getElementById('userStatusModalBody').textContent = `Are you sure you want to deactivate user ${username}?`;
+    document.getElementById('userStatusSubmitBtn').textContent = 'Deactivate';
+    document.getElementById('userStatusSubmitBtn').className = 'btn btn-warning';
+    document.getElementById('userStatusForm').action = "{{ url_for('admin.deactivate_user', user_id=0) }}".replace('0', userId);
+    new bootstrap.Modal(document.getElementById('userStatusModal')).show();
+}
+</script>
+{% endblock %}

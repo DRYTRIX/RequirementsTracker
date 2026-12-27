@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Reports{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Analytics Reports</h1>
+                <a href="{{ url_for('analytics.dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-chart-bar"></i> Back to Dashboard
+                </a>
+            </div>
+
+            <!-- Report Types -->
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chart-pie fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Overview Report</h5>
+                            <p class="card-text">Comprehensive overview of all requirements with detailed statistics and metrics.</p>
+                            <button class="btn btn-primary" onclick="generateReport('overview')">
+                                <i class="fas fa-download"></i> Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-project-diagram fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">Project Report</h5>
+                            <p class="card-text">Detailed analysis of requirements by project with performance metrics.</p>
+                            <div class="mb-3">
+                                <select class="form-select" id="projectSelect">
+                                    <option value="">Select Project</option>
+                                    {% for project in projects %}
+                                        <option value="{{ project.id }}">{{ project.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button class="btn btn-success" onclick="generateReport('project')">
+                                <i class="fas fa-download"></i> Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-check-circle fa-3x text-info mb-3"></i>
+                            <h5 class="card-title">Quality Report</h5>
+                            <p class="card-text">Quality metrics and coverage analysis for requirements management.</p>
+                            <button class="btn btn-info" onclick="generateReport('quality')">
+                                <i class="fas fa-download"></i> Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report History -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Recent Reports</h5>
+                </div>
+                <div class="card-body">
+                    <div id="reportHistory">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin"></i> Loading report history...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Preview Modal -->
+<div class="modal fade" id="reportPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Report Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="reportPreviewContent">
+                    <div class="text-center">
+                        <i class="fas fa-spinner fa-spin"></i> Loading report...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="downloadReportBtn">
+                    <i class="fas fa-download"></i> Download Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentReportData = null;
+
+async function generateReport(reportType) {
+    try {
+        let url = `/api/analytics/export-report?type=${reportType}`;
+        
+        if (reportType === 'project') {
+            const projectId = document.getElementById('projectSelect').value;
+            if (!projectId) {
+                alert('Please select a project first.');
+                return;
+            }
+            url += `&project_id=${projectId}`;
+        }
+        
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (response.ok) {
+            currentReportData = data;
+            showReportPreview(data, reportType);
+        } else {
+            alert('Error generating report: ' + data.error);
+        }
+    } catch (error) {
+        console.error('Error generating report:', error);
+        alert('Error generating report. Please try again.');
+    }
+}
+
+function showReportPreview(data, reportType) {
+    const modal = new bootstrap.Modal(document.getElementById('reportPreviewModal'));
+    const content = document.getElementById('reportPreviewContent');
+    
+    let html = '';
+    
+    if (reportType === 'overview') {
+        html = generateOverviewReportHTML(data);
+    } else if (reportType === 'project') {
+        html = generateProjectReportHTML(data);
+    } else if (reportType === 'quality') {
+        html = generateQualityReportHTML(data);
+    }
+    
+    content.innerHTML = html;
+    modal.show();
+}
+
+function generateOverviewReportHTML(data) {
+    return `
+        <div class="report-header mb-4">
+            <h3>Requirements Overview Report</h3>
+            <p class="text-muted">Generated on: ${new Date(data.generated_at).toLocaleString()}</p>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Summary</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Total Requirements:</strong> ${data.total_requirements}</li>
+                            <li><strong>Generated At:</strong> ${new Date(data.generated_at).toLocaleString()}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Project</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Owner</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${data.requirements.slice(0, 10).map(req => `
+                        <tr>
+                            <td>${req.id}</td>
+                            <td>${req.title}</td>
+                            <td>${req.project}</td>
+                            <td><span class="badge bg-secondary">${req.status}</span></td>
+                            <td><span class="badge bg-primary">${req.priority}</span></td>
+                            <td>${req.owner}</td>
+                            <td>${new Date(req.created_at).toLocaleDateString()}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+        
+        ${data.requirements.length > 10 ? `<p class="text-muted">Showing first 10 of ${data.requirements.length} requirements</p>` : ''}
+    `;
+}
+
+function generateProjectReportHTML(data) {
+    return `
+        <div class="report-header mb-4">
+            <h3>Project Report: ${data.project_name}</h3>
+            <p class="text-muted">Generated on: ${new Date(data.generated_at).toLocaleString()}</p>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Project Summary</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Total Requirements:</strong> ${data.total_requirements}</li>
+                            <li><strong>Total Comments:</strong> ${data.total_comments}</li>
+                            <li><strong>Total Links:</strong> ${data.total_links}</li>
+                            <li><strong>Avg Comments/Requirement:</strong> ${data.avg_comments_per_requirement}</li>
+                            <li><strong>Avg Links/Requirement:</strong> ${data.avg_links_per_requirement}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Status Distribution</h5>
+                        <ul class="list-unstyled">
+                            ${Object.entries(data.status_distribution).map(([status, count]) => 
+                                `<li><strong>${status}:</strong> ${count}</li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function generateQualityReportHTML(data) {
+    return `
+        <div class="report-header mb-4">
+            <h3>Quality Metrics Report</h3>
+            <p class="text-muted">Generated on: ${new Date(data.generated_at).toLocaleString()}</p>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Coverage Metrics</h5>
+                        <div class="mb-3">
+                            <label>Comment Coverage</label>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: ${data.comment_coverage}%">${data.comment_coverage}%</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label>Link Coverage</label>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" style="width: ${data.link_coverage}%">${data.link_coverage}%</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label>Tag Coverage</label>
+                            <div class="progress">
+                                <div class="progress-bar bg-info" style="width: ${data.tag_coverage}%">${data.tag_coverage}%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Distribution</h5>
+                        <h6>Complexity Distribution</h6>
+                        <ul class="list-unstyled">
+                            ${Object.entries(data.complexity_distribution).map(([complexity, count]) => 
+                                `<li><strong>${complexity}:</strong> ${count}</li>`
+                            ).join('')}
+                        </ul>
+                        <h6>Age Distribution</h6>
+                        <ul class="list-unstyled">
+                            ${Object.entries(data.age_distribution).map(([age, count]) => 
+                                `<li><strong>${age}:</strong> ${count}</li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+document.getElementById('downloadReportBtn').addEventListener('click', function() {
+    if (currentReportData) {
+        // Create a downloadable JSON file
+        const dataStr = JSON.stringify(currentReportData, null, 2);
+        const dataBlob = new Blob([dataStr], {type: 'application/json'});
+        const url = URL.createObjectURL(dataBlob);
+        
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `requirements_report_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+});
+
+// Load report history (placeholder)
+function loadReportHistory() {
+    const container = document.getElementById('reportHistory');
+    container.innerHTML = `
+        <div class="text-center text-muted">
+            <i class="fas fa-file-alt fa-2x mb-3"></i>
+            <p>No recent reports found.</p>
+            <p>Generate a report to see it here.</p>
+        </div>
+    `;
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    loadReportHistory();
+});
+</script>
+{% endblock %}
